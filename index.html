@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编码转换工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .panel {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .converter-section {
+            margin-bottom: 30px;
+        }
+
+        .converter-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a5a;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #667eea;
+            min-width: 100px;
+        }
+
+        .result-value {
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            word-break: break-all;
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .copy-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .process-box {
+            background: #fff3cd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .process-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .ascii-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .ascii-table th, .ascii-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .ascii-table th {
+            background: #667eea;
+            color: white;
+        }
+
+        .ascii-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .ascii-table tr:hover {
+            background: #e8f4fd;
+        }
+
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .history-item .type {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .history-item .conversion {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .history-item .time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .history-item .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 3px 8px;
+            font-size: 12px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .batch-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #e0e0e0;
+        }
+
+        .batch-results {
+            margin-top: 15px;
+        }
+
+        .batch-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .batch-item .original {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .batch-item .converted {
+            font-family: 'Courier New', monospace;
+            margin-top: 5px;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .flex-row > * {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-box {
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .ascii-info {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quick-convert {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+
+            .tabs {
+                gap: 5px;
+            }
+
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>编码转换工具</h1>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="radix">进制转换</button>
+            <button class="tab-btn" data-tab="ascii">ASCII编码</button>
+            <button class="tab-btn" data-tab="base64">Base64编码</button>
+            <button class="tab-btn" data-tab="url">URL编码</button>
+            <button class="tab-btn" data-tab="unicode">Unicode编码</button>
+            <button class="tab-btn" data-tab="history">历史记录</button>
+        </div>
+
+        <div id="radix" class="panel active">
+            <div class="converter-section">
+                <h3>进制转换</h3>
+                <div class="input-group">
+                    <label>
+                        输入值：
+                        <input type="text" id="radix-input" placeholder="请输入数值" style="width: 300px;">
+                    </label>
+                    <label>
+                        源进制：
+                        <select id="radix-from">
+                            <option value="2">二进制</option>
+                            <option value="8">八进制</option>
+                            <option value="10" selected>十进制</option>
+                            <option value="16">十六进制</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="quick-convert">
+                    <button class="btn btn-secondary quick-btn" onclick="quickConvert('bin')">快速转二进制</button>
+                    <button class="btn btn-secondary quick-btn" onclick="quickConvert('oct')">快速转八进制</button>
+                    <button class="btn btn-secondary quick-btn" onclick="quickConvert('dec')">快速转十进制</button>
+                    <button class="btn btn-secondary quick-btn" onclick="quickConvert('hex')">快速转十六进制</button>
+                </div>
+                <button class="btn btn-primary" onclick="convertRadix()">转换</button>
+                <button class="btn btn-secondary" onclick="clearRadix()">清空</button>
+                <div id="radix-result"></div>
+                <div id="radix-process"></div>
+            </div>
+
+            <div class="batch-section">
+                <h3>批量转换</h3>
+                <div class="input-group">
+                    <textarea id="radix-batch-input" placeholder="每行输入一个数值，例如：&#10;255&#10;128&#10;64"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>
+                        源进制：
+                        <select id="radix-batch-from">
+                            <option value="2">二进制</option>
+                            <option value="8">八进制</option>
+                            <option value="10" selected>十进制</option>
+                            <option value="16">十六进制</option>
+                        </select>
+                    </label>
+                    <label>
+                        目标进制：
+                        <select id="radix-batch-to">
+                            <option value="2">二进制</option>
+                            <option value="8">八进制</option>
+                            <option value="10">十进制</option>
+                            <option value="16">十六进制</option>
+                        </select>
+                    </label>
+                </div>
+                <button class="btn btn-primary" onclick="batchConvertRadix()">批量转换</button>
+                <div id="radix-batch-result"></div>
+            </div>
+        </div>
+
+        <div id="ascii" class="panel">
+            <div class="converter-section">
+                <h3>ASCII字符转数值</h3>
+                <div class="input-group">
+                    <label>
+                        输入字符：
+                        <input type="text" id="ascii-char-input" placeholder="输入ASCII字符" style="width: 300px;">
+                    </label>
+                    <label>
+                        输出格式：
+                        <select id="ascii-output-format">
+                            <option value="dec">十进制</option>
+                            <option value="hex">十六进制</option>
+                            <option value="both">两者都显示</option>
+                        </select>
+                    </label>
+                </div>
+                <button class="btn btn-primary" onclick="convertAsciiChar()">转换</button>
+                <button class="btn btn-secondary" onclick="clearAsciiChar()">清空</button>
+                <div id="ascii-char-result"></div>
+            </div>
+
+            <div class="converter-section">
+                <h3>数值转ASCII字符</h3>
+                <div class="input-group">
+                    <label>
+                        输入数值：
+                        <input type="text" id="ascii-num-input" placeholder="输入十进制或十六进制(0x前缀)" style="width: 300px;">
+                    </label>
+                </div>
+                <button class="btn btn-primary" onclick="convertAsciiNum()">转换</button>
+                <button class="btn btn-secondary" onclick="clearAsciiNum()">清空</button>
+                <div id="ascii-num-result"></div>
+            </div>
+
+            <div class="converter-section">
+                <h3>文本与ASCII码批量转换</h3>
+                <div class="input-group">
+                    <textarea id="ascii-text-input" placeholder="输入文本进行批量转换"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>
+                        转换方向：
+                        <select id="ascii-direction">
+                            <option value="textToAscii">文本 → ASCII码</option>
+                            <option value="asciiToText">ASCII码 → 文本</option>
+                        </select>
+                    </label>
+                    <label>
+                        分隔符：
+                        <select id="ascii-separator">
+                            <option value="space">空格</option>
+                            <option value="comma">逗号</option>
+                            <option value="none">无分隔</option>
+                        </select>
+                    </label>
+                </div>
+                <button class="btn btn-primary" onclick="convertAsciiBatch()">转换</button>
+                <div id="ascii-batch-result"></div>
+            </div>
+
+            <div class="converter-section">
+                <h3>ASCII字符表</h3>
+                <div class="search-box">
+                    <input type="text" id="ascii-search" placeholder="搜索字符或数值..." oninput="filterAsciiTable()">
+                </div>
+                <div id="ascii-table-container" style="max-height: 400px; overflow-y: auto;">
+                    <table class="ascii-table" id="ascii-table">
+                        <thead>
+                            <tr>
+                                <th>十进制</th>
+                                <th>十六进制</th>
+                                <th>字符</th>
+                                <th>描述</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ascii-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="base64" class="panel">
+            <div class="converter-section">
+                <h3>Base64编码/解码</h3>
+                <div class="input-group">
+                    <textarea id="base64-input" placeholder="输入要编码或解码的内容"></textarea>
+                </div>
+                <div class="input-group">
+                    <button class="btn btn-primary" onclick="encodeBase64()">编码 (Encode)</button>
+                    <button class="btn btn-primary" onclick="decodeBase64()">解码 (Decode)</button>
+                    <button class="btn btn-secondary" onclick="clearBase64()">清空</button>
+                </div>
+                <div id="base64-result"></div>
+            </div>
+
+            <div class="batch-section">
+                <h3>批量Base64转换</h3>
+                <div class="input-group">
+                    <textarea id="base64-batch-input" placeholder="每行输入一个值进行批量处理"></textarea>
+                </div>
+                <div class="input-group">
+                    <button class="btn btn-primary" onclick="batchEncodeBase64()">批量编码</button>
+                    <button class="btn btn-primary" onclick="batchDecodeBase64()">批量解码</button>
+                </div>
+                <div id="base64-batch-result"></div>
+            </div>
+        </div>
+
+        <div id="url" class="panel">
+            <div class="converter-section">
+                <h3>URL编码/解码</h3>
+                <div class="input-group">
+                    <textarea id="url-input" placeholder="输入要编码或解码的URL"></textarea>
+                </div>
+                <div class="input-group">
+                    <button class="btn btn-primary" onclick="encodeUrl()">编码 (Encode)</button>
+                    <button class="btn btn-primary" onclick="decodeUrl()">解码 (Decode)</button>
+                    <button class="btn btn-primary" onclick="encodeUrlComponent()">编码组件</button>
+                    <button class="btn btn-primary" onclick="decodeUrlComponent()">解码组件</button>
+                    <button class="btn btn-secondary" onclick="clearUrl()">清空</button>
+                </div>
+                <div id="url-result"></div>
+            </div>
+
+            <div class="batch-section">
+                <h3>批量URL转换</h3>
+                <div class="input-group">
+                    <textarea id="url-batch-input" placeholder="每行输入一个URL进行批量处理"></textarea>
+                </div>
+                <div class="input-group">
+                    <button class="btn btn-primary" onclick="batchEncodeUrl()">批量编码</button>
+                    <button class="btn btn-primary" onclick="batchDecodeUrl()">批量解码</button>
+                </div>
+                <div id="url-batch-result"></div>
+            </div>
+        </div>
+
+        <div id="unicode" class="panel">
+            <div class="converter-section">
+                <h3>Unicode编码/解码</h3>
+                <div class="input-group">
+                    <textarea id="unicode-input" placeholder="输入文本或Unicode编码（如 \\u4e2d\\u6587 或 U+4E2D）"></textarea>
+                </div>
+                <div class="input-group">
+                    <button class="btn btn-primary" onclick="encodeUnicode()">文本转Unicode</button>
+                    <button class="btn btn-primary" onclick="decodeUnicode()">Unicode转文本</button>
+                    <button class="btn btn-secondary" onclick="clearUnicode()">清空</button>
+                </div>
+                <div id="unicode-result"></div>
+            </div>
+
+            <div class="converter-section">
+                <h3>Unicode码点查询</h3>
+                <div class="input-group">
+                    <label>
+                        输入字符：
+                        <input type="text" id="unicode-char-input" placeholder="输入单个字符" maxlength="2" style="width: 100px;">
+                    </label>
+                    <button class="btn btn-primary" onclick="queryUnicodeChar()">查询</button>
+                </div>
+                <div id="unicode-char-result"></div>
+            </div>
+
+            <div class="batch-section">
+                <h3>批量Unicode转换</h3>
+                <div class="input-group">
+                    <textarea id="unicode-batch-input" placeholder="每行输入一个值进行批量处理"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>
+                        转换方向：
+                        <select id="unicode-batch-direction">
+                            <option value="encode">文本 → Unicode</option>
+                            <option value="decode">Unicode → 文本</option>
+                        </select>
+                    </label>
+                    <button class="btn btn-primary" onclick="batchConvertUnicode()">批量转换</button>
+                </div>
+                <div id="unicode-batch-result"></div>
+            </div>
+        </div>
+
+        <div id="history" class="panel">
+            <div class="history-section">
+                <h3>转换历史记录</h3>
+                <div class="input-group">
+                    <button class="btn btn-danger" onclick="clearAllHistory()">清空所有历史</button>
+                    <button class="btn btn-secondary" onclick="exportHistory()">导出历史</button>
+                </div>
+                <div id="history-list" class="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let history = JSON.parse(localStorage.getItem('conversionHistory') || '[]');
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        function showMessage(elementId, message, isError = false) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="${isError ? 'error-message' : 'success-message'}">${message}</div>`;
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板！');
+            });
+        }
+
+        function addToHistory(type, input, output) {
+            const record = {
+                type,
+                input,
+                output,
+                time: new Date().toLocaleString()
+            };
+            history.unshift(record);
+            if (history.length > 100) history.pop();
+            localStorage.setItem('conversionHistory', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-list');
+            if (history.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">暂无历史记录</p>';
+                return;
+            }
+            container.innerHTML = history.map((item, index) => `
+                <div class="history-item">
+                    <div class="type">${item.type}</div>
+                    <div class="conversion">
+                        <strong>输入：</strong>${escapeHtml(item.input)}<br>
+                        <strong>输出：</strong>${escapeHtml(item.output)}
+                    </div>
+                    <div class="time">${item.time}</div>
+                    <button class="btn btn-secondary delete-btn" onclick="deleteHistory(${index})">删除</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteHistory(index) {
+            history.splice(index, 1);
+            localStorage.setItem('conversionHistory', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function clearAllHistory() {
+            if (confirm('确定要清空所有历史记录吗？')) {
+                history = [];
+                localStorage.setItem('conversionHistory', JSON.stringify(history));
+                renderHistory();
+            }
+        }
+
+        function exportHistory() {
+            const text = history.map(h => `[${h.time}] ${h.type}\n输入: ${h.input}\n输出: ${h.output}\n`).join('\n');
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'conversion_history.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function validateRadixInput(value, radix) {
+            const patterns = {
+                2: /^[01.+-]+$/,
+                8: /^[0-7.+-]+$/,
+                10: /^[0-9.+-]+$/,
+                16: /^[0-9a-fA-F.+-]+$/
+            };
+            return patterns[radix].test(value);
+        }
+
+        function parseNumber(value, radix) {
+            const isNegative = value.startsWith('-');
+            if (isNegative) value = value.substring(1);
+            else if (value.startsWith('+')) value = value.substring(1);
+
+            let [intPart, fracPart = ''] = value.split('.');
+            let result = 0;
+
+            if (intPart) {
+                result = parseInt(intPart, radix);
+                if (isNaN(result)) throw new Error('无效的数值格式');
+            }
+
+            if (fracPart) {
+                let fracValue = 0;
+                for (let i = 0; i < fracPart.length; i++) {
+                    fracValue += parseInt(fracPart[i], radix) / Math.pow(radix, i + 1);
+                }
+                result += fracValue;
+            }
+
+            return isNegative ? -result : result;
+        }
+
+        function numberToRadix(num, radix, precision = 10) {
+            const isNegative = num < 0;
+            num = Math.abs(num);
+
+            const intPart = Math.floor(num);
+            const fracPart = num - intPart;
+
+            let intStr = intPart.toString(radix).toUpperCase();
+            let fracStr = '';
+
+            if (fracPart > 0) {
+                let temp = fracPart;
+                for (let i = 0; i < precision && temp > 0; i++) {
+                    temp *= radix;
+                    fracStr += Math.floor(temp).toString(radix).toUpperCase();
+                    temp -= Math.floor(temp);
+                }
+            }
+
+            let result = intStr;
+            if (fracStr) result += '.' + fracStr;
+            if (isNegative) result = '-' + result;
+
+            return result;
+        }
+
+        function convertRadix() {
+            const input = document.getElementById('radix-input').value.trim();
+            const fromRadix = parseInt(document.getElementById('radix-from').value);
+
+            if (!input) {
+                showMessage('radix-result', '请输入数值', true);
+                document.getElementById('radix-process').innerHTML = '';
+                return;
+            }
+
+            if (!validateRadixInput(input, fromRadix)) {
+                showMessage('radix-result', `无效的${fromRadix}进制数值格式`, true);
+                document.getElementById('radix-process').innerHTML = '';
+                return;
+            }
+
+            try {
+                const decimal = parseNumber(input, fromRadix);
+                const results = {
+                    '二进制': numberToRadix(decimal, 2),
+                    '八进制': numberToRadix(decimal, 8),
+                    '十进制': numberToRadix(decimal, 10),
+                    '十六进制': numberToRadix(decimal, 16)
+                };
+
+                let html = '<div class="result-box">';
+                for (const [label, value] of Object.entries(results)) {
+                    html += `
+                        <div class="result-item">
+                            <span class="result-label">${label}：</span>
+                            <span class="result-value">${value}</span>
+                            <button class="btn btn-secondary copy-btn" onclick="copyToClipboard('${value}')">复制</button>
+                        </div>
+                    `;
+                }
+                html += '</div>';
+                document.getElementById('radix-result').innerHTML = html;
+
+                let processHtml = '<div class="process-box"><div class="process-title">转换过程：</div>';
+                processHtml += `<p>1. 原始输入：${input} (${getRadixName(fromRadix)})</p>`;
+                processHtml += `<p>2. 转换为十进制：${decimal}</p>`;
+                processHtml += `<p>3. 十进制转换为其他进制：</p>`;
+                processHtml += `<p>   - 二进制：${results['二进制']}</p>`;
+                processHtml += `<p>   - 八进制：${results['八进制']}</p>`;
+                processHtml += `<p>   - 十六进制：${results['十六进制']}</p>`;
+                processHtml += '</div>';
+                document.getElementById('radix-process').innerHTML = processHtml;
+
+                addToHistory('进制转换', input, `二进制:${results['二进制']} 八进制:${results['八进制']} 十进制:${results['十进制']} 十六进制:${results['十六进制']}`);
+            } catch (e) {
+                showMessage('radix-result', e.message, true);
+                document.getElementById('radix-process').innerHTML = '';
+            }
+        }
+
+        function getRadixName(radix) {
+            const names = { 2: '二进制', 8: '八进制', 10: '十进制', 16: '十六进制' };
+            return names[radix];
+        }
+
+        function quickConvert(target) {
+            const input = document.getElementById('radix-input').value.trim();
+            if (!input) return;
+
+            const fromRadix = parseInt(document.getElementById('radix-from').value);
+            if (!validateRadixInput(input, fromRadix)) return;
+
+            try {
+                const decimal = parseNumber(input, fromRadix);
+                const targetRadix = { bin: 2, oct: 8, dec: 10, hex: 16 }[target];
+                const result = numberToRadix(decimal, targetRadix);
+
+                let html = '<div class="result-box">';
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">${getRadixName(targetRadix)}：</span>
+                        <span class="result-value">${result}</span>
+                        <button class="btn btn-secondary copy-btn" onclick="copyToClipboard('${result}')">复制</button>
+                    </div>
+                `;
+                html += '</div>';
+                document.getElementById('radix-result').innerHTML = html;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function clearRadix() {
+            document.getElementById('radix-input').value = '';
+            document.getElementById('radix-result').innerHTML = '';
+            document.getElementById('radix-process').innerHTML = '';
+        }
+
+        function batchConvertRadix() {
+            const input = document.getElementById('radix-batch-input').value.trim();
+            const fromRadix = parseInt(document.getElementById('radix-batch-from').value);
+            const toRadix = parseInt(document.getElementById('radix-batch-to').value);
+
+            if (!input) {
+                showMessage('radix-batch-result', '请输入要转换的数值', true);
+                return;
+            }
+
+            const lines = input.split('\n').filter(line => line.trim());
+            let html = '<div class="batch-results">';
+
+            lines.forEach((line, index) => {
+                line = line.trim();
+                if (!validateRadixInput(line, fromRadix)) {
+                    html += `
+                        <div class="batch-item">
+                            <div class="original">${escapeHtml(line)}</div>
+                            <div class="error-message">无效的${getRadixName(fromRadix)}格式</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                try {
+                    const decimal = parseNumber(line, fromRadix);
+                    const result = numberToRadix(decimal, toRadix);
+                    html += `
+                        <div class="batch-item">
+                            <div class="original">${escapeHtml(line)} (${getRadixName(fromRadix)})</div>
+                            <div class="converted"><strong>${getRadixName(toRadix)}：</strong>${result}</div>
+                        </div>
+                    `;
+                } catch (e) {
+                    html += `
+                        <div class="batch-item">
+                            <div class="original">${escapeHtml(line)}</div>
+                            <div class="error-message">${e.message}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            html += '</div>';
+            document.getElementById('radix-batch-result').innerHTML = html;
+        }
+
+        function convertAsciiChar() {
+            const input = document.getElementById('ascii-char-input').value;
+            const format = document.getElementById('ascii-output-format').value;
+
+            if (!input) {
+                showMessage('ascii-char-result', '请输入字符', true);
+                return;
+            }
+
+            let html = '<div class="result-box">';
+            input.split('').forEach((char, index) => {
+                const code = char.charCodeAt(0);
+                const hex = code.toString(16).toUpperCase().padStart(2, '0');
+
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">字符 '${escapeHtml(char)}'：</span>
+                        <span class="result-value">`;
+                if (format === 'dec' || format === 'both') {
+                    html += `十进制: ${code}`;
+                }
+                if (format === 'hex' || format === 'both') {
+                    if (format === 'both') html += ' | ';
+                    html += `十六进制: 0x${hex}`;
+                }
+                html += `</span>
+                        <button class="btn btn-secondary copy-btn" onclick="copyToClipboard('${code}')">复制</button>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            document.getElementById('ascii-char-result').innerHTML = html;
+
+            addToHistory('ASCII字符转数值', input, Array.from(input).map(c => c.charCodeAt(0)).join(', '));
+        }
+
+        function clearAsciiChar() {
+            document.getElementById('ascii-char-input').value = '';
+            document.getElementById('ascii-char-result').innerHTML = '';
+        }
+
+        function convertAsciiNum() {
+            const input = document.getElementById('ascii-num-input').value.trim();
+
+            if (!input) {
+                showMessage('ascii-num-result', '请输入数值', true);
+                return;
+            }
+
+            const values = input.split(/[\s,]+/).filter(v => v);
+            let html = '<div class="result-box">';
+
+            values.forEach(value => {
+                let num;
+                if (value.toLowerCase().startsWith('0x')) {
+                    num = parseInt(value, 16);
+                } else {
+                    num = parseInt(value, 10);
+                }
+
+                if (isNaN(num) || num < 0 || num > 0x10FFFF) {
+                    html += `
+                        <div class="result-item">
+                            <span class="result-label">${escapeHtml(value)}：</span>
+                            <span class="result-value error-message">无效的ASCII/Unicode码值</span>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const char = String.fromCodePoint(num);
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">${escapeHtml(value)}：</span>
+                        <span class="result-value">'${escapeHtml(char)}' (显示为字符)</span>
+                        <button class="btn btn-secondary copy-btn" onclick="copyToClipboard('${escapeHtml(char)}')">复制</button>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            document.getElementById('ascii-num-result').innerHTML = html;
+
+            addToHistory('数值转ASCII', input, values.map(v => {
+                const num = v.toLowerCase().startsWith('0x') ? parseInt(v, 16) : parseInt(v, 10);
+                return String.fromCodePoint(num);
+            }).join(''));
+        }
+
+        function clearAsciiNum() {
+            document.getElementById('ascii-num-input').value = '';
+            document.getElementById('ascii-num-result').innerHTML = '';
+        }
+
+        function convertAsciiBatch() {
+            const input = document.getElementById('ascii-text-input').value;
+            const direction = document.getElementById('ascii-direction').value;
+            const separator = document.getElementById('ascii-separator').value;
+
+            if (!input) {
+                showMessage('ascii-batch-result', '请输入内容', true);
+                return;
+            }
+
+            let result;
+            if (direction === 'textToAscii') {
+                const sep = separator === 'space' ? ' ' : separator === 'comma' ? ', ' : '';
+                result = Array.from(input).map(char => char.charCodeAt(0)).join(sep);
+            } else {
+                const sep = separator === 'space' ? ' ' : separator === 'comma' ? ',' : /[\s,]+/;
+                const codes = input.split(sep).filter(c => c.trim());
+                result = codes.map(code => {
+                    const num = parseInt(code.trim(), 10);
+                    return String.fromCodePoint(num);
+                }).join('');
+            }
+
+            let html = '<div class="result-box">';
+            html += `
+                <div class="result-item">
+                    <span class="result-label">结果：</span>
+                    <span class="result-value">${escapeHtml(result)}</span>
+                    <button class="btn btn-secondary copy-btn" onclick="copyToClipboard(\`${escapeHtml(result)}\`)">复制</button>
+                </div>
+            `;
+            html += '</div>';
+            document.getElementById('ascii-batch-result').innerHTML = html;
+
+            addToHistory(direction === 'textToAscii' ? '文本转ASCII' : 'ASCII转文本', input, result);
+        }
+
+        const asciiDescriptions = {
+            0: 'NUL (空字符)', 1: 'SOH (标题开始)', 2: 'STX (正文开始)', 3: 'ETX (正文结束)',
+            4: 'EOT (传输结束)', 5: 'ENQ (请求)', 6: 'ACK (收到通知)', 7: 'BEL (响铃)',
+            8: 'BS (退格)', 9: 'HT (水平制表符)', 10: 'LF (换行)', 11: 'VT (垂直制表符)',
+            12: 'FF (换页)', 13: 'CR (回车)', 14: 'SO (不用切换)', 15: 'SI (启用切换)',
+            16: 'DLE (数据链路转义)', 17: 'DC1 (设备控制1)', 18: 'DC2 (设备控制2)', 19: 'DC3 (设备控制3)',
+            20: 'DC4 (设备控制4)', 21: 'NAK (拒绝接收)', 22: 'SYN (同步空闲)', 23: 'ETB (传输块结束)',
+            24: 'CAN (取消)', 25: 'EM (介质结束)', 26: 'SUB (替补)', 27: 'ESC (溢出)',
+            28: 'FS (文件分隔符)', 29: 'GS (组分隔符)', 30: 'RS (记录分隔符)', 31: 'US (单元分隔符)',
+            32: 'Space (空格)', 127: 'DEL (删除)'
+        };
+
+        function generateAsciiTable() {
+            const tbody = document.getElementById('ascii-table-body');
+            let html = '';
+
+            for (let i = 0; i < 128; i++) {
+                const hex = i.toString(16).toUpperCase().padStart(2, '0');
+                const char = i >= 32 && i !== 127 ? String.fromCharCode(i) : '';
+                const desc = asciiDescriptions[i] || '';
+
+                html += `
+                    <tr data-search="${i} ${hex} ${char} ${desc}">
+                        <td>${i}</td>
+                        <td>0x${hex}</td>
+                        <td>${char ? escapeHtml(char) : ''}</td>
+                        <td>${desc}</td>
+                    </tr>
+                `;
+            }
+
+            tbody.innerHTML = html;
+        }
+
+        function filterAsciiTable() {
+            const search = document.getElementById('ascii-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#ascii-table tbody tr');
+
+            rows.forEach(row => {
+                const searchData = row.dataset.search.toLowerCase();
+                row.style.display = searchData.includes(search) ? '' : 'none';
+            });
+        }
+
+        function encodeBase64() {
+            const input = document.getElementById('base64-input').value;
+
+            if (!input) {
+                showMessage('base64-result', '请输入要编码的内容', true);
+                return;
+            }
+
+            try {
+                const encoded = btoa(unescape(encodeURIComponent(input)));
+                let html = '<div class="result-box">';
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">Base64编码：</span>
+                        <span class="result-value">${encoded}</span>
+                        <button class="btn btn-secondary copy-btn" onclick="copyToClipboard('${encoded}')">复制</button>
+                    </div>
+                `;
+                html += '</div>';
+                document.getElementById('base64-result').innerHTML = html;
+
+                addToHistory('Base64编码', input, encoded);
+            } catch (e) {
+                showMessage('base64-result', '编码失败: ' + e.message, true);
+            }
+        }
+
+        function decodeBase64() {
+            const input = document.getElementById('base64-input').value.trim();
+
+            if (!input) {
+                showMessage('base64-result', '请输入要解码的内容', true);
+                return;
+            }
+
+            try {
+                const decoded = decodeURIComponent(escape(atob(input)));
+                let html = '<div class="result-box">';
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">Base64解码：</span>
+                        <span class="result-value">${escapeHtml(decoded)}</span>
+                        <button class="btn btn-secondary copy-btn" onclick="copyToClipboard(\`${escapeHtml(decoded)}\`)">复制</button>
+                    </div>
+                `;
+                html += '</div>';
+                document.getElementById('base64-result').innerHTML = html;
+
+                addToHistory('Base64解码', input, decoded);
+            } catch (e) {
+                showMessage('base64-result', '解码失败: 无效的Base64字符串', true);
+            }
+        }
+
+        function clearBase64() {
+            document.getElementById('base64-input').value = '';
+            document.getElementById('base64-result').innerHTML = '';
+        }
+
+        function batchEncodeBase64() {
+            const input = document.getElementById('base64-batch-input').value.trim();
+
+            if (!input) {
+                showMessage('base64-batch-result', '请输入内容', true);
+                return;
+            }
+
+            const lines = input.split('\n').filter(line => line.trim());
+            let html = '<div class="batch-results">';
+
+            lines.forEach(line => {
+                try {
+                    const encoded = btoa(unescape(encodeURIComponent(line)));
+                    html += `
+                        <div class="batch-item">
+                            <div class="original">${escapeHtml(line)}</div>
+                            <div class="converted"><strong>编码：</strong>${encoded}</div>
+                        </div>
+                    `;
+                } catch (e) {
+                    html += `
+                        <div class="batch-item">
+                            <div class="original">${escapeHtml(line)}</div>
+                            <div class="error-message">编码失败</div>
+                        </div>
+                    `;
+                }
+            });
+
+            html += '</div>';
+            document.getElementById('base64-batch-result').innerHTML = html;
+        }
+
+        function batchDecodeBase64() {
+            const input = document.getElementById('base64-batch-input').value.trim();
+
+            if (!input) {
+                showMessage('base64-batch-result', '请输入内容', true);
+                return;
+            }
+
+            const lines = input.split('\n').filter(line => line.trim());
+            let html = '<div class="batch-results">';
+
+            lines.forEach(line => {
+                try {
+                    const decoded = decodeURIComponent(escape(atob(line.trim())));
+                    html += `
+                        <div class="batch-item">
+                            <div class="original">${escapeHtml(line)}</div>
+                            <div class="converted"><strong>解码：</strong>${escapeHtml(decoded)}</div>
+                        </div>
+                    `;
+                } catch (e) {
+                    html += `
+                        <div class="batch-item">
+                            <div class="original">${escapeHtml(line)}</div>
+                            <div class="error-message">解码失败：无效的Base64字符串</div>
+                        </div>
+                    `;
+                }
+            });
+
+            html += '</div>';
+            document.getElementById('base64-batch-result').innerHTML = html;
+        }
+
+        function encodeUrl() {
+            const input = document.getElementById('url-input').value;
+
+            if (!input) {
+                showMessage('url-result', '请输入要编码的URL', true);
+                return;
+            }
+
+            const encoded = encodeURI(input);
+            let html = '<div class="result-box">';
+            html += `
+                <div class="result-item">
+                    <span class="result-label">URL编码：</span>
+                    <span class="result-value">${escapeHtml(encoded)}</span>
+                    <button class="btn btn-secondary copy-btn" onclick="copyToClipboard(\`${escapeHtml(encoded)}\`)">复制</button>
+                </div>
+            `;
+            html += '</div>';
+            document.getElementById('url-result').innerHTML = html;
+
+            addToHistory('URL编码', input, encoded);
+        }
+
+        function decodeUrl() {
+            const input = document.getElementById('url-input').value.trim();
+
+            if (!input) {
+                showMessage('url-result', '请输入要解码的URL', true);
+                return;
+            }
+
+            try {
+                const decoded = decodeURI(input);
+                let html = '<div class="result-box">';
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">URL解码：</span>
+                        <span class="result-value">${escapeHtml(decoded)}</span>
+                        <button class="btn btn-secondary copy-btn" onclick="copyToClipboard(\`${escapeHtml(decoded)}\`)">复制</button>
+                    </div>
+                `;
+                html += '</div>';
+                document.getElementById('url-result').innerHTML = html;
+
+                addToHistory('URL解码', input, decoded);
+            } catch (e) {
+                showMessage('url-result', '解码失败: ' + e.message, true);
+            }
+        }
+
+        function encodeUrlComponent() {
+            const input = document.getElementById('url-input').value;
+
+            if (!input) {
+                showMessage('url-result', '请输入要编码的内容', true);
+                return;
+            }
+
+            const encoded = encodeURIComponent(input);
+            let html = '<div class="result-box">';
+            html += `
+                <div class="result-item">
+                    <span class="result-label">组件编码：</span>
+                    <span class="result-value">${escapeHtml(encoded)}</span>
+                    <button class="btn btn-secondary copy-btn" onclick="copyToClipboard(\`${escapeHtml(encoded)}\`)">复制</button>
+                </div>
+            `;
+            html += '</div>';
+            document.getElementById('url-result').innerHTML = html;
+
+            addToHistory('URL组件编码', input, encoded);
+        }
+
+        function decodeUrlComponent() {
+            const input = document.getElementById('url-input').value.trim();
+
+            if (!input) {
+                showMessage('url-result', '请输入要解码的内容', true);
+                return;
+            }
+
+            try {
+                const decoded = decodeURIComponent(input);
+                let html = '<div class="result-box">';
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">组件解码：</span>
+                        <span class="result-value">${escapeHtml(decoded)}</span>
+                        <button class="btn btn-secondary copy-btn" onclick="copyToClipboard(\`${escapeHtml(decoded)}\`)">复制</button>
+                    </div>
+                `;
+                html += '</div>';
+                document.getElementById('url-result').innerHTML = html;
+
+                addToHistory('URL组件解码', input, decoded);
+            } catch (e) {
+                showMessage('url-result', '解码失败: ' + e.message, true);
+            }
+        }
+
+        function clearUrl() {
+            document.getElementById('url-input').value = '';
+            document.getElementById('url-result').innerHTML = '';
+        }
+
+        function batchEncodeUrl() {
+            const input = document.getElementById('url-batch-input').value.trim();
+
+            if (!input) {
+                showMessage('url-batch-result', '请输入内容', true);
+                return;
+            }
+
+            const lines = input.split('\n').filter(line => line.trim());
+            let html = '<div class="batch-results">';
+
+            lines.forEach(line => {
+                const encoded = encodeURIComponent(line);
+                html += `
+                    <div class="batch-item">
+                        <div class="original">${escapeHtml(line)}</div>
+                        <div class="converted"><strong>编码：</strong>${escapeHtml(encoded)}</div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            document.getElementById('url-batch-result').innerHTML = html;
+        }
+
+        function batchDecodeUrl() {
+            const input = document.getElementById('url-batch-input').value.trim();
+
+            if (!input) {
+                showMessage('url-batch-result', '请输入内容', true);
+                return;
+            }
+
+            const lines = input.split('\n').filter(line => line.trim());
+            let html = '<div class="batch-results">';
+
+            lines.forEach(line => {
+                try {
+                    const decoded = decodeURIComponent(line);
+                    html += `
+                        <div class="batch-item">
+                            <div class="original">${escapeHtml(line)}</div>
+                            <div class="converted"><strong>解码：</strong>${escapeHtml(decoded)}</div>
+                        </div>
+                    `;
+                } catch (e) {
+                    html += `
+                        <div class="batch-item">
+                            <div class="original">${escapeHtml(line)}</div>
+                            <div class="error-message">解码失败</div>
+                        </div>
+                    `;
+                }
+            });
+
+            html += '</div>';
+            document.getElementById('url-batch-result').innerHTML = html;
+        }
+
+        function encodeUnicode() {
+            const input = document.getElementById('unicode-input').value;
+
+            if (!input) {
+                showMessage('unicode-result', '请输入文本', true);
+                return;
+            }
+
+            const encoded = Array.from(input).map(char => {
+                const code = char.codePointAt(0);
+                if (code > 0xFFFF) {
+                    return '\\u' + code.toString(16).toUpperCase().padStart(8, '0');
+                }
+                return '\\u' + code.toString(16).toUpperCase().padStart(4, '0');
+            }).join('');
+
+            let html = '<div class="result-box">';
+            html += `
+                <div class="result-item">
+                    <span class="result-label">Unicode编码：</span>
+                    <span class="result-value">${escapeHtml(encoded)}</span>
+                    <button class="btn btn-secondary copy-btn" onclick="copyToClipboard('${escapeHtml(encoded)}')">复制</button>
+                </div>
+            `;
+            html += '</div>';
+            document.getElementById('unicode-result').innerHTML = html;
+
+            addToHistory('Unicode编码', input, encoded);
+        }
+
+        function decodeUnicode() {
+            const input = document.getElementById('unicode-input').value.trim();
+
+            if (!input) {
+                showMessage('unicode-result', '请输入Unicode编码', true);
+                return;
+            }
+
+            try {
+                let decoded = input;
+
+                decoded = decoded.replace(/\\u([0-9a-fA-F]{4,8})/g, (match, code) => {
+                    return String.fromCodePoint(parseInt(code, 16));
+                });
+
+                decoded = decoded.replace(/U\+([0-9a-fA-F]{4,8})/g, (match, code) => {
+                    return String.fromCodePoint(parseInt(code, 16));
+                });
+
+                let html = '<div class="result-box">';
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">Unicode解码：</span>
+                        <span class="result-value">${escapeHtml(decoded)}</span>
+                        <button class="btn btn-secondary copy-btn" onclick="copyToClipboard(\`${escapeHtml(decoded)}\`)">复制</button>
+                    </div>
+                `;
+                html += '</div>';
+                document.getElementById('unicode-result').innerHTML = html;
+
+                addToHistory('Unicode解码', input, decoded);
+            } catch (e) {
+                showMessage('unicode-result', '解码失败: ' + e.message, true);
+            }
+        }
+
+        function clearUnicode() {
+            document.getElementById('unicode-input').value = '';
+            document.getElementById('unicode-result').innerHTML = '';
+        }
+
+        function queryUnicodeChar() {
+            const input = document.getElementById('unicode-char-input').value;
+
+            if (!input) {
+                showMessage('unicode-char-result', '请输入字符', true);
+                return;
+            }
+
+            const char = input.charAt(0);
+            const code = char.codePointAt(0);
+            const hex = code.toString(16).toUpperCase();
+            const paddedHex = hex.padStart(code > 0xFFFF ? 8 : 4, '0');
+
+            let html = '<div class="result-box">';
+            html += `
+                <div class="result-item">
+                    <span class="result-label">字符：</span>
+                    <span class="result-value">'${escapeHtml(char)}'</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Unicode码点：</span>
+                    <span class="result-value">U+${paddedHex}</span>
+                    <button class="btn btn-secondary copy-btn" onclick="copyToClipboard('U+${paddedHex}')">复制</button>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">十进制：</span>
+                    <span class="result-value">${code}</span>
+                    <button class="btn btn-secondary copy-btn" onclick="copyToClipboard('${code}')">复制</button>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">JavaScript表示：</span>
+                    <span class="result-value">\\u${paddedHex}</span>
+                    <button class="btn btn-secondary copy-btn" onclick="copyToClipboard('\\u${paddedHex}')">复制</button>
+                </div>
+            `;
+            html += '</div>';
+            document.getElementById('unicode-char-result').innerHTML = html;
+        }
+
+        function batchConvertUnicode() {
+            const input = document.getElementById('unicode-batch-input').value.trim();
+            const direction = document.getElementById('unicode-batch-direction').value;
+
+            if (!input) {
+                showMessage('unicode-batch-result', '请输入内容', true);
+                return;
+            }
+
+            const lines = input.split('\n').filter(line => line.trim());
+            let html = '<div class="batch-results">';
+
+            lines.forEach(line => {
+                let result;
+                if (direction === 'encode') {
+                    result = Array.from(line).map(char => {
+                        const code = char.codePointAt(0);
+                        return '\\u' + code.toString(16).toUpperCase().padStart(4, '0');
+                    }).join('');
+                } else {
+                    result = line.replace(/\\u([0-9a-fA-F]{4,8})/g, (match, code) => {
+                        return String.fromCodePoint(parseInt(code, 16));
+                    });
+                }
+
+                html += `
+                    <div class="batch-item">
+                        <div class="original">${escapeHtml(line)}</div>
+                        <div class="converted"><strong>${direction === 'encode' ? '编码' : '解码'}：</strong>${escapeHtml(result)}</div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            document.getElementById('unicode-batch-result').innerHTML = html;
+        }
+
+        document.getElementById('radix-input').addEventListener('input', function() {
+            if (this.value.trim()) {
+                convertRadix();
+            }
+        });
+
+        document.getElementById('ascii-char-input').addEventListener('input', function() {
+            if (this.value) {
+                convertAsciiChar();
+            }
+        });
+
+        document.getElementById('base64-input').addEventListener('input', function() {
+            if (this.value.trim()) {
+                encodeBase64();
+            }
+        });
+
+        document.getElementById('url-input').addEventListener('input', function() {
+            if (this.value.trim()) {
+                encodeUrl();
+            }
+        });
+
+        document.getElementById('unicode-input').addEventListener('input', function() {
+            if (this.value.trim()) {
+                encodeUnicode();
+            }
+        });
+
+        generateAsciiTable();
+        renderHistory();
+    </script>
+</body>
+</html>
